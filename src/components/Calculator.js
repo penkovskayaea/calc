@@ -2,105 +2,103 @@ import React, { useState } from "react";
 import styles from "../styles/Calculator.module.css";
 
 const Calculator = () => {
-  const [display, setDisplay] = useState("0");
-  const [firstOperand, setFirstOperand] = useState(null);
-  const [operator, setOperator] = useState(null);
+  const [operand1, setOperand1] = useState("");
+  const [operator, setOperator] = useState("");
+  const [operand2, setOperand2] = useState("");
   const [isResult, setIsResult] = useState(false);
 
-  const digits = [7, 8, 9, 4, 5, 6, 1, 2, 3, 0];
+  const allButtons = [
+    "7",
+    "8",
+    "9",
+    "4",
+    "5",
+    "6",
+    "1",
+    "2",
+    "3",
+    "0",
+    "+",
+    "-",
+    "=",
+    "C",
+  ];
 
-  const handleDigit = (digit) => {
-    if (isResult) {
-      setDisplay(String(digit));
+  const handleButtonClick = (value) => {
+    if (value === "C") {
+      setOperand1("");
+      setOperator("");
+      setOperand2("");
       setIsResult(false);
+      return;
+    }
+
+    if (value === "+" || value === "-") {
+      if (operand1 && !operand2) {
+        setOperator(value);
+        setIsResult(false);
+      }
+      return;
+    }
+
+    if (value === "=") {
+      if (operand1 && operator && operand2) {
+        const num1 = parseInt(operand1);
+        const num2 = parseInt(operand2);
+        let result = 0;
+
+        switch (operator) {
+          case "+":
+            result = num1 + num2;
+            break;
+          case "-":
+            result = num1 - num2;
+            break;
+          default:
+            break;
+        }
+
+        setOperand1(String(result));
+        setOperator("");
+        setOperand2("");
+        setIsResult(true);
+      }
+      return;
+    }
+
+    if (!operator) {
+      setOperand1((prev) => (prev === "0" ? value : prev + value));
     } else {
-      setDisplay(display === "0" ? String(digit) : display + digit);
+      setOperand2((prev) => (prev === "0" ? value : prev + value));
     }
   };
 
-  const handleOperator = (op) => {
-    if (firstOperand === null) {
-      setFirstOperand(parseInt(display));
-    } else {
-      const result = calculate();
-      setFirstOperand(result);
-      setDisplay(String(result));
-    }
-    setOperator(op);
-    setIsResult(false);
-    setDisplay("0");
-  };
-
-  const calculate = () => {
-    const secondOperand = parseInt(display);
-    switch (operator) {
-      case "+":
-        return firstOperand + secondOperand;
-      case "-":
-        return firstOperand - secondOperand;
-      default:
-        return secondOperand;
-    }
-  };
-
-  const handleEquals = () => {
-    if (operator && firstOperand !== null) {
-      const result = calculate();
-      setDisplay(String(result));
-      setFirstOperand(null);
-      setOperator(null);
-      setIsResult(true);
-    }
-  };
-
-  const handleClear = () => {
-    setDisplay("0");
-    setFirstOperand(null);
-    setOperator(null);
-    setIsResult(false);
-  };
+  const displayValue = operand1 + operator + operand2 || "0";
 
   return (
     <div className={styles.calculator}>
       <div className={`${styles.display} ${isResult ? styles.result : ""}`}>
-        {display}
+        {displayValue}
       </div>
 
       <div className={styles.buttons}>
-        {digits.map((digit) => (
+        {allButtons.map((btn) => (
           <button
-            key={digit}
-            className={styles.button}
-            onClick={() => handleDigit(digit)}
+            key={btn}
+            className={`${styles.button} ${
+              btn === "+" || btn === "-"
+                ? styles.operator
+                : btn === "="
+                ? styles.equals
+                : btn === "C"
+                ? styles.clear
+                : ""
+            }`}
+            onClick={() => handleButtonClick(btn)}
           >
-            {digit}
+            {btn}
           </button>
         ))}
-
-        <button
-          className={`${styles.button} ${styles.operator}`}
-          onClick={() => handleOperator("+")}
-        >
-          +
-        </button>
-        <button
-          className={`${styles.button} ${styles.operator}`}
-          onClick={() => handleOperator("-")}
-        >
-          -
-        </button>
-        <button
-          className={`${styles.button} ${styles.equals}`}
-          onClick={handleEquals}
-        >
-          =
-        </button>
-        <button
-          className={`${styles.button} ${styles.clear}`}
-          onClick={handleClear}
-        >
-          C
-        </button>
       </div>
     </div>
   );
