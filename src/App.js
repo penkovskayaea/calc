@@ -8,8 +8,8 @@ function App() {
       <h1>Calculate App</h1>
       <Calculator />
     </div>
-  );    
+  );
 }
 
 export default App;
-/ test
+// test
